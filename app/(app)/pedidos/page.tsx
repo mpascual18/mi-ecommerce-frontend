@@ -5,11 +5,20 @@ import { API_URL, apiFetch } from '@/lib/api';
 import { ESTADOS_PEDIDO, ESTADOS_VENTA, EstadoPedido, getEstadoConfig } from '@/lib/estadosPedido';
 import { Agencia, getAgencias, valoresUnicos } from '@/lib/agencias';
 
+type ItemPedido = {
+  producto_id: number;
+  cantidad: number;
+  precio_unitario: number;
+  nombre: string | null;
+  sku?: string;
+};
+
 type Pedido = {
   id: number;
   cliente_nombre: string;
   cliente_apellido?: string;
   celular: string;
+  items?: ItemPedido[];
   documento?: string;
   correo?: string;
   direccion: string;
@@ -435,6 +444,17 @@ export default function PedidosPage() {
                       &quot;{p.notas_seguimiento}&quot;
                     </p>
                   )}
+
+                  {/* PRODUCTO(S) DEL PEDIDO */}
+                  <div className="bg-indigo-50 border border-indigo-100 rounded-lg px-2.5 py-1.5 text-[11px] text-indigo-900 font-bold">
+                    {Array.isArray(p.items) && p.items.length > 0
+                      ? p.items.map((it, idx) => (
+                          <span key={idx} className="block truncate">
+                            📦 {it.nombre || `Producto #${it.producto_id}`} × {it.cantidad}
+                          </span>
+                        ))
+                      : <span className="text-amber-700">⚠️ Sin producto vinculado en el pedido</span>}
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-gray-100 space-y-2">
@@ -487,6 +507,24 @@ export default function PedidosPage() {
             <div className="bg-gray-50 border border-gray-200 rounded-2xl p-3 flex justify-between items-center text-xs">
               <span className="text-gray-500">Origen: <strong className="text-gray-700">{pedidoModal.origen}</strong> · {pedidoModal.metodo_pago}</span>
               <span className="text-red-600 font-black text-sm">Total: S/ {Number(pedidoModal.total).toFixed(2)}</span>
+            </div>
+
+            {/* PRODUCTO(S) DEL PEDIDO — lo que el cliente seleccionó, ya descontado del stock */}
+            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs space-y-1.5">
+              <p className="font-bold text-indigo-900 uppercase text-[11px]">📦 Producto(s) del Pedido</p>
+              {Array.isArray(pedidoModal.items) && pedidoModal.items.length > 0 ? (
+                pedidoModal.items.map((it, idx) => (
+                  <div key={idx} className="flex justify-between items-center bg-white/70 rounded-xl px-2.5 py-1.5">
+                    <span className="text-indigo-900 font-bold">
+                      {it.nombre || `Producto #${it.producto_id}`}
+                      {it.sku && <span className="text-indigo-400 font-normal"> · {it.sku}</span>}
+                    </span>
+                    <span className="text-indigo-700 font-black">×{it.cantidad}</span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-amber-700 font-bold">⚠️ Este pedido no tiene un producto vinculado en el inventario.</p>
+              )}
             </div>
 
             {/* DATOS DEL CLIENTE - EDITABLES */}

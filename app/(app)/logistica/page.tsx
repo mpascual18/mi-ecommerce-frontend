@@ -4,10 +4,19 @@ import { useEffect, useState } from 'react';
 import { API_URL, apiFetch } from '@/lib/api';
 import { ESTADOS_LOGISTICA, EstadoPedido, getEstadoConfig } from '@/lib/estadosPedido';
 
+type ItemPedido = {
+  producto_id: number;
+  cantidad: number;
+  precio_unitario: number;
+  nombre: string | null;
+  sku?: string;
+};
+
 type PedidoLogistica = {
   id: number;
   cliente_nombre: string;
   celular: string;
+  items?: ItemPedido[];
   documento?: string;
   direccion: string;
   distrito: string;
@@ -205,6 +214,16 @@ export default function LogisticaPage() {
                     )}
                   </div>
 
+                  <div className="bg-indigo-50 border border-indigo-100 rounded-lg px-2.5 py-1.5 text-[11px] text-indigo-900 font-bold">
+                    {Array.isArray(p.items) && p.items.length > 0
+                      ? p.items.map((it, idx) => (
+                          <span key={idx} className="block truncate">
+                            📦 {it.nombre || `Producto #${it.producto_id}`} × {it.cantidad}
+                          </span>
+                        ))
+                      : <span className="text-amber-700">⚠️ Sin producto vinculado</span>}
+                  </div>
+
                   {p.tracking_guia && (
                     <div className="bg-purple-50 border border-purple-200 text-purple-900 text-xs p-2.5 rounded-xl font-bold flex justify-between items-center">
                       <span>🏷️ Guía: {p.tracking_guia}</span>
@@ -276,6 +295,17 @@ export default function LogisticaPage() {
             <div className="flex justify-between items-center border-b pb-2">
               <h3 className="font-black text-lg text-gray-900">🎫 Ticket #{pedidoModal.id}</h3>
               <button onClick={() => setPedidoModal(null)} className="font-bold text-gray-400 hover:text-gray-600">✕</button>
+            </div>
+
+            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs space-y-1">
+              <p className="font-bold text-indigo-900 uppercase text-[11px]">📦 Producto(s)</p>
+              {Array.isArray(pedidoModal.items) && pedidoModal.items.length > 0 ? (
+                pedidoModal.items.map((it, idx) => (
+                  <p key={idx} className="text-indigo-900 font-bold">{it.nombre || `Producto #${it.producto_id}`} × {it.cantidad}</p>
+                ))
+              ) : (
+                <p className="text-amber-700 font-bold">⚠️ Sin producto vinculado en el inventario.</p>
+              )}
             </div>
 
             <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-1 text-xs">
@@ -395,6 +425,9 @@ export default function LogisticaPage() {
               </div>
 
               <div className="space-y-1">
+                <p><strong>PRODUCTO:</strong> {Array.isArray(etiquetaModal.items) && etiquetaModal.items.length > 0
+                  ? etiquetaModal.items.map(it => `${it.nombre || `#${it.producto_id}`} x${it.cantidad}`).join(', ')
+                  : '⚠️ Sin producto vinculado'}</p>
                 <p><strong>DESTINATARIO:</strong> {etiquetaModal.cliente_nombre}</p>
                 <p><strong>TELÉFONO:</strong> {etiquetaModal.celular}</p>
                 {etiquetaModal.documento && <p><strong>DNI:</strong> {etiquetaModal.documento}</p>}
