@@ -1,7 +1,7 @@
 import "./globals.css";
 import MetaPixel from "@/components/MetaPixel";
 
-const SITE_URL = "https://www.pyr-store.com";
+const SITE_URL = "https://www.pyrstore.com";
 const TITLE = "P&R Store | Calidad que te acompaña";
 const DESCRIPTION =
   "Productos importados de calidad para el hogar, cocina, tecnología y bienestar. Envíos a todo el Perú, pago contra entrega en Lima.";

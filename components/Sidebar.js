@@ -33,7 +33,7 @@ const Sidebar = () => {
   }, []);
 
   const correo = user?.correo?.toLowerCase() || '';
-  const isSuperadmin = correo === 'mpascual@pyr-store.com' || user?.rol === 'superadmin' || user?.rol === 'admin';
+  const isSuperadmin = correo === 'mpascual@pyrstore.com' || correo === 'mpascual@pyr-store.com' || user?.rol === 'superadmin' || user?.rol === 'admin';
   const modulosUsuario = Array.isArray(user?.modulos) ? user.modulos : [];
 
   // Filtrar links según permisos de módulos asignados por el Superadmin

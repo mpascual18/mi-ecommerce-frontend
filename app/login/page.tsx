@@ -41,7 +41,7 @@ export default function LoginPage() {
         localStorage.setItem('pyr_token', data.token);
         // Redirigir según el primer módulo permitido
         const modulos = Array.isArray(data.user.modulos) ? data.user.modulos : [];
-        if (cleanEmail === 'mpascual@pyr-store.com' || data.user.rol === 'superadmin') {
+        if (cleanEmail === 'mpascual@pyrstore.com' || cleanEmail === 'mpascual@pyr-store.com' || data.user.rol === 'superadmin') {
           router.push('/dashboard');
         } else if (modulos.length > 0) {
           const rutaInicial = modulos.includes('dashboard') ? '/dashboard' : `/${modulos[0]}`;
@@ -148,14 +148,14 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} className="space-y-4 relative z-10">
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1 uppercase tracking-wider">
-              Correo Corporativo (@pyr-store.com) *
+              Correo Corporativo (@pyrstore.com) *
             </label>
             <input
               type="email"
               required
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
-              placeholder="ej: mpascual@pyr-store.com"
+              placeholder="ej: mpascual@pyrstore.com"
               className="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none font-medium"
             />
           </div>
@@ -238,7 +238,7 @@ export default function LoginPage() {
                     required
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
-                    placeholder="ej: mpascual@pyr-store.com"
+                    placeholder="ej: mpascual@pyrstore.com"
                     className="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"
                   />
                 </div>

@@ -64,7 +64,7 @@ export default function UsuariosPage() {
     setMensaje('');
 
     const cleanEmail = correo.trim().toLowerCase();
-    const isSuperadmin = cleanEmail === 'mpascual@pyr-store.com' || rol === 'superadmin';
+    const isSuperadmin = cleanEmail === 'mpascual@pyrstore.com' || cleanEmail === 'mpascual@pyr-store.com' || rol === 'superadmin';
 
     try {
       const res = await apiFetch(`${API_URL}/api/auth/usuarios`, {
@@ -100,7 +100,7 @@ export default function UsuariosPage() {
       <div>
         <h1 className="text-3xl font-black text-gray-900">👑 Permisos Granulares & Usuarios Zoho Mail</h1>
         <p className="text-sm text-gray-500">
-          Administra las cuentas corporativas (@pyr-store.com) y asigna módulos específicos a cada miembro del equipo.
+          Administra las cuentas corporativas (@pyrstore.com) y asigna módulos específicos a cada miembro del equipo.
         </p>
       </div>
 
@@ -139,7 +139,7 @@ export default function UsuariosPage() {
                 required
                 value={correo}
                 onChange={(e) => setCorreo(e.target.value)}
-                placeholder="ejemplo@pyr-store.com"
+                placeholder="ejemplo@pyrstore.com"
                 className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs font-mono font-bold text-blue-600 focus:ring-2 focus:ring-red-500 focus:outline-none"
               />
             </div>
@@ -205,7 +205,7 @@ export default function UsuariosPage() {
             <div className="p-5 bg-slate-900 text-white flex justify-between items-center">
               <div>
                 <h2 className="font-heading font-black text-white text-base">Cuentas Registradas & Permisos Granulares</h2>
-                <p className="text-xs text-slate-400">Sincronización con Zoho Mail (@pyr-store.com)</p>
+                <p className="text-xs text-slate-400">Sincronización con Zoho Mail (@pyrstore.com)</p>
               </div>
               <span className="bg-amber-400 text-slate-950 font-black text-xs px-3 py-1 rounded-full">
                 {usuarios.length} Usuarios
@@ -229,7 +229,7 @@ export default function UsuariosPage() {
                     </tr>
                   ) : (
                     usuarios.map((u) => {
-                      const isSuper = u.correo.toLowerCase() === 'mpascual@pyr-store.com' || u.rol === 'superadmin' || u.rol === 'admin';
+                      const isSuper = u.correo.toLowerCase() === 'mpascual@pyrstore.com' || u.correo.toLowerCase() === 'mpascual@pyr-store.com' || u.rol === 'superadmin' || u.rol === 'admin';
                       return (
                         <tr key={u.id} className="hover:bg-gray-50 transition">
                           <td className="p-4 space-y-0.5">
@@ -299,7 +299,7 @@ export default function UsuariosPage() {
           </div>
 
           <div className="p-4 bg-gray-50 border-t border-gray-200 text-xs text-gray-500 font-medium">
-            💡 <strong>Nota para el Superadmin (mpascual@pyr-store.com):</strong> Todos los cambios en la matriz de permisos de módulos surten efecto de inmediato al iniciar sesión con el correo correspondiente.
+            💡 <strong>Nota para el Superadmin (mpascual@pyrstore.com):</strong> Todos los cambios en la matriz de permisos de módulos surten efecto de inmediato al iniciar sesión con el correo correspondiente.
           </div>
         </div>
 

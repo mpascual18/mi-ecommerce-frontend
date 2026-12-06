@@ -139,7 +139,7 @@ function Footer() {
               <IconWhatsapp className="w-4 h-4" /> +{config.whatsappNumber}
             </li>
             <li className="flex items-center gap-1.5 font-bold text-amber-300">
-              <span>✉️ info@pyr-store.com</span>
+              <span>✉️ info@pyrstore.com</span>
             </li>
             <li>
               <Link href="/login" className="hover:text-white transition flex items-center gap-1 mt-1">

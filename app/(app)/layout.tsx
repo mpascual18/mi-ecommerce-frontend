@@ -35,7 +35,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
       const user = JSON.parse(stored);
       const correo = user?.correo?.toLowerCase() || '';
-      const isSuperadmin = correo === 'mpascual@pyr-store.com' || user?.rol === 'superadmin' || user?.rol === 'admin';
+      const isSuperadmin = correo === 'mpascual@pyrstore.com' || correo === 'mpascual@pyr-store.com' || user?.rol === 'superadmin' || user?.rol === 'admin';
 
       if (isSuperadmin) {
         setAutorizado(true);

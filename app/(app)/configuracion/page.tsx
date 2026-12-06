@@ -36,7 +36,7 @@ export default function ConfiguracionPage() {
     logoUrl: '',
     umbralEnvioGratis: 30,
     costoEnvioFijo: 15,
-    alertasAdminEmails: ['mpascual@pyr-store.com'],
+    alertasAdminEmails: ['mpascual@pyrstore.com'],
     alertasPedidoNuevoActiva: true,
     alertasPedidoAnuladoActiva: true,
     alertasReporteDiarioActiva: true,
@@ -51,7 +51,7 @@ export default function ConfiguracionPage() {
   const [nuevoCorreoAlerta, setNuevoCorreoAlerta] = useState('');
 
   // Estados de prueba de correo (Resend)
-  const [adminEmailTest, setAdminEmailTest] = useState('mpascual@pyr-store.com');
+  const [adminEmailTest, setAdminEmailTest] = useState('mpascual@pyrstore.com');
   const [probandoCorreo, setProbandoCorreo] = useState(false);
   const [resultadoPrueba, setResultadoPrueba] = useState('');
 
@@ -67,7 +67,7 @@ export default function ConfiguracionPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          emailDestino: adminEmailTest || 'mpascual@pyr-store.com',
+          emailDestino: adminEmailTest || 'mpascual@pyrstore.com',
         }),
       });
 
@@ -318,20 +318,20 @@ export default function ConfiguracionPage() {
               )}
             </div>
 
-            {/* NOTIFICACIONES POR CORREO (Resend, remitente info@pyr-store.com) */}
+            {/* NOTIFICACIONES POR CORREO (Resend, remitente info@pyrstore.com) */}
             <div className="border border-slate-200 p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 text-white space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <span className="text-[10px] font-black text-amber-400 uppercase tracking-wider block">CONFIGURACIÓN DE NOTIFICACIONES</span>
-                  <h4 className="font-heading font-black text-sm text-white">📩 Correo Corporativo (info@pyr-store.com)</h4>
+                  <h4 className="font-heading font-black text-sm text-white">📩 Correo Corporativo (info@pyrstore.com)</h4>
                 </div>
                 <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">
-                  info@pyr-store.com
+                  info@pyrstore.com
                 </span>
               </div>
 
               <p className="text-xs text-slate-300">
-                Cada nuevo pedido, anulación y actualización de estado envía una alerta automática desde <strong>info@pyr-store.com</strong>.
+                Cada nuevo pedido, anulación y actualización de estado envía una alerta automática desde <strong>info@pyrstore.com</strong>.
                 La clave de envío (Resend) se configura directamente en Railway, no aquí.
               </p>
 
@@ -352,7 +352,7 @@ export default function ConfiguracionPage() {
                     value={nuevoCorreoAlerta}
                     onChange={(e) => setNuevoCorreoAlerta(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregarCorreoAlerta(); } }}
-                    placeholder="nuevo-correo@pyr-store.com"
+                    placeholder="nuevo-correo@pyrstore.com"
                     className="flex-1 bg-slate-800 border border-slate-700 text-white rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-400 focus:outline-none"
                   />
                   <button
@@ -417,7 +417,7 @@ export default function ConfiguracionPage() {
                     type="email"
                     value={adminEmailTest}
                     onChange={(e) => setAdminEmailTest(e.target.value)}
-                    placeholder="mpascual@pyr-store.com"
+                    placeholder="mpascual@pyrstore.com"
                     className="w-full bg-slate-800 border border-slate-700 text-white rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-400 focus:outline-none"
                   />
                 </div>
