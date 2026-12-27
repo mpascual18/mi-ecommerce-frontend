@@ -29,6 +29,9 @@ export type Producto = {
    * Si están presentes, tienen prioridad sobre el cálculo automático de combo. */
   oferta_2u_precio?: number | string | null;
   oferta_3u_precio?: number | string | null;
+  /** Solo presentes en respuestas del panel admin (GET /admin o ?preview=1). */
+  es_publico?: boolean;
+  tiene_borrador?: boolean;
 };
 
 /**

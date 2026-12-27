@@ -14,7 +14,7 @@ export default function BajoStockPage() {
     const obtener = async () => {
       setCargando(true);
       try {
-        const res = await apiFetch(`${API_URL}/api/productos`);
+        const res = await apiFetch(`${API_URL}/api/productos/admin`);
         const data = await res.json();
         setProductos(data.filter((p) => Number(p.stock) <= 5));
       } catch (error) {

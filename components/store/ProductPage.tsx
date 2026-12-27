@@ -384,7 +384,7 @@ function ProductReviews({ producto }: { producto: Producto }) {
   );
 }
 
-export default function ProductPage({ slug }: { slug: string }) {
+export default function ProductPage({ slug, productoInicial }: { slug: string; productoInicial?: Producto }) {
   const { config } = useCart();
   const [producto, setProducto] = useState<Producto | null>(null);
   const [relacionados, setRelacionados] = useState<Producto[]>([]);
@@ -414,6 +414,16 @@ export default function ProductPage({ slug }: { slug: string }) {
     setCargando(true);
     setNoEncontrado(false);
     setImagenActiva(0);
+
+    // Vista previa de admin: el producto ya viene cargado (incluyendo el borrador
+    // pendiente si lo hay), no hace falta buscarlo en la lista pública.
+    if (productoInicial) {
+      setProducto(productoInicial);
+      setSelectedPromo({ id: '1', name: '1 Unidad', price: precioDe(productoInicial) });
+      setCargando(false);
+      return;
+    }
+
     (async () => {
       try {
         const resLista = await fetch(`${API_URL}/api/productos`);
@@ -448,7 +458,7 @@ export default function ProductPage({ slug }: { slug: string }) {
       }
       setCargando(false);
     })();
-  }, [slug]);
+  }, [slug, productoInicial]);
 
   if (cargando) {
     return (

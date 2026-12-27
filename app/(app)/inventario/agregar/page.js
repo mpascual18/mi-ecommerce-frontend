@@ -56,7 +56,7 @@ export default function AgregarProductoPage() {
       });
 
       if (res.ok) {
-        toast.success('Producto agregado con éxito.');
+        toast.success('Producto guardado como borrador. Publícalo desde "Modificar Inventario" cuando esté listo.');
         setNuevoProducto(VACIO);
       } else {
         toast.error('Error al agregar producto.');

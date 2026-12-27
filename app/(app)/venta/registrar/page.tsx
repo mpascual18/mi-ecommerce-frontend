@@ -30,7 +30,7 @@ export default function RegistrarVentaPage() {
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    apiFetch(`${API_URL}/api/productos`)
+    apiFetch(`${API_URL}/api/productos/admin`)
       .then((res) => res.json())
       .then((data) => setProductos(data))
       .catch((err) => console.error('Error al cargar productos:', err));

@@ -152,7 +152,7 @@ export default function ModificarInventarioPage() {
   const obtenerProductos = async () => {
     setCargando(true);
     try {
-      const res = await apiFetch(`${API_URL}/api/productos`);
+      const res = await apiFetch(`${API_URL}/api/productos/admin`);
       const data = await res.json();
       setProductos(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -414,7 +414,7 @@ const PLANTILLA_DESCRIPCION_DEFAULT = `<p style="text-align: center;"><strong>�
     guardarImagenes(actuales);
   };
 
-  const guardarCambios = async (e) => {
+  const guardarCambios = async (e, publicarDespues = false) => {
     e.preventDefault();
     setGuardando(true);
     const esNuevo = !productoEditando.id;
@@ -444,7 +444,23 @@ const PLANTILLA_DESCRIPCION_DEFAULT = `<p style="text-align: center;"><strong>�
       });
 
       if (res.ok) {
-        toast.success(esNuevo ? '¡Producto agregado al catálogo!' : '¡Producto actualizado correctamente!');
+        const actualizado = await res.json().catch(() => null);
+
+        if (publicarDespues) {
+          const idAPublicar = actualizado?.id ?? productoEditando.id;
+          const resPublicar = await apiFetch(`${API_URL}/api/productos/${idAPublicar}/publicar`, { method: 'POST' });
+          if (resPublicar.ok) {
+            toast.success('¡Producto guardado y publicado! Ya es visible en pyrstore.com.');
+          } else {
+            toast.error('Se guardó, pero no se pudo publicar. Intenta publicar de nuevo desde la lista.');
+          }
+        } else if (esNuevo) {
+          toast.success('Borrador guardado. Presiona "Publicar" cuando esté listo para la tienda.');
+        } else if (actualizado?.tiene_borrador) {
+          toast.success('Cambios guardados como borrador. La tienda sigue mostrando la versión publicada hasta que publiques.');
+        } else {
+          toast.success('¡Producto actualizado correctamente!');
+        }
         setProductoEditando(null);
         obtenerProductos();
       } else {
@@ -492,6 +508,52 @@ const PLANTILLA_DESCRIPCION_DEFAULT = `<p style="text-align: center;"><strong>�
       toast.error('No se pudo conectar con el servidor.');
     } finally {
       setEliminando(false);
+    }
+  };
+
+  const publicarProducto = async (producto) => {
+    setGuardando(true);
+    try {
+      const res = await apiFetch(`${API_URL}/api/productos/${producto.id}/publicar`, { method: 'POST' });
+      if (res.ok) {
+        toast.success('¡Producto publicado! Ya es visible en pyrstore.com.');
+        setProductoEditando(null);
+        obtenerProductos();
+      } else {
+        toast.error('No se pudo publicar el producto.');
+      }
+    } catch (error) {
+      console.error('Error al publicar producto:', error);
+      toast.error('No se pudo conectar con el servidor.');
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const descartarBorrador = async (producto) => {
+    const confirmado = await confirm({
+      title: 'Descartar cambios sin publicar',
+      message: `Se perderán los cambios pendientes de "${producto.nombre}". La versión publicada no se modifica.`,
+      confirmLabel: 'Descartar',
+      danger: true,
+    });
+    if (!confirmado) return;
+
+    setGuardando(true);
+    try {
+      const res = await apiFetch(`${API_URL}/api/productos/${producto.id}/borrador`, { method: 'DELETE' });
+      if (res.ok) {
+        toast.success('Cambios pendientes descartados.');
+        setProductoEditando(null);
+        obtenerProductos();
+      } else {
+        toast.error('No se pudo descartar el borrador.');
+      }
+    } catch (error) {
+      console.error('Error al descartar borrador:', error);
+      toast.error('No se pudo conectar con el servidor.');
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -577,12 +639,45 @@ const PLANTILLA_DESCRIPCION_DEFAULT = `<p style="text-align: center;"><strong>�
             ),
           },
           {
+            key: 'estado',
+            header: 'Estado',
+            render: (p) =>
+              !p.es_publico ? (
+                <span className="bg-gray-200 text-gray-700 text-[10px] font-black px-2 py-0.5 rounded-full">
+                  BORRADOR
+                </span>
+              ) : p.tiene_borrador ? (
+                <span className="bg-yellow-100 text-yellow-800 text-[10px] font-black px-2 py-0.5 rounded-full">
+                  CAMBIOS SIN PUBLICAR
+                </span>
+              ) : (
+                <span className="bg-green-100 text-green-800 text-[10px] font-black px-2 py-0.5 rounded-full">
+                  PUBLICADO
+                </span>
+              ),
+          },
+          {
             key: 'acciones',
             header: 'Acciones',
             render: (p) => (
-              <button className="text-red-600 font-bold hover:underline" onClick={() => abrirEdicion(p)}>
-                Editar
-              </button>
+              <div className="flex items-center gap-3">
+                <button className="text-red-600 font-bold hover:underline" onClick={() => abrirEdicion(p)}>
+                  Editar
+                </button>
+                <a
+                  href={`/producto/${p.id}?preview=1`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 font-bold hover:underline"
+                >
+                  Vista previa
+                </a>
+                {(!p.es_publico || p.tiene_borrador) && (
+                  <button className="text-green-700 font-bold hover:underline" onClick={() => publicarProducto(p)}>
+                    Publicar
+                  </button>
+                )}
+              </div>
             ),
           },
         ]}
@@ -1026,20 +1121,42 @@ const PLANTILLA_DESCRIPCION_DEFAULT = `<p style="text-align: center;"><strong>�
               {subiendoImagenes && <p className="text-[11px] text-gray-500">Procesando imágenes...</p>}
             </div>
 
-            <div className="flex justify-between items-center pt-2">
-              {productoEditando.id ? (
-                <Button type="button" variant="danger" onClick={eliminarProducto} loading={eliminando}>
-                  Eliminar del Catálogo
-                </Button>
-              ) : (
-                <span />
-              )}
+            <div className="flex justify-between items-center pt-2 flex-wrap gap-2">
+              <div className="flex gap-2">
+                {productoEditando.id ? (
+                  <Button type="button" variant="danger" onClick={eliminarProducto} loading={eliminando}>
+                    Eliminar del Catálogo
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                {productoEditando.id && productoEditando.tiene_borrador && (
+                  <Button type="button" variant="secondary" onClick={() => descartarBorrador(productoEditando)}>
+                    Descartar cambios sin publicar
+                  </Button>
+                )}
+              </div>
               <div className="flex gap-2">
                 <Button type="button" variant="secondary" onClick={() => setProductoEditando(null)}>
                   Cancelar
                 </Button>
-                <Button type="submit" loading={guardando}>
-                  {productoEditando.id ? 'Guardar Cambios' : 'Agregar Producto'}
+                {productoEditando.id && (
+                  <a
+                    href={`/producto/${productoEditando.id}?preview=1`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center px-4 text-sm font-bold text-blue-600 hover:underline"
+                  >
+                    👁️ Vista previa
+                  </a>
+                )}
+                <Button type="submit" variant="secondary" loading={guardando}>
+                  Guardar borrador
+                </Button>
+                <Button type="button" loading={guardando} onClick={(e) => guardarCambios(e, true)}>
+                  {!productoEditando.id || !productoEditando.es_publico || productoEditando.tiene_borrador
+                    ? 'Guardar y Publicar'
+                    : 'Publicar'}
                 </Button>
               </div>
             </div>

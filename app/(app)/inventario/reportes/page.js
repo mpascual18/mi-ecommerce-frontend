@@ -17,7 +17,7 @@ export default function ReporteInventarioPage() {
     const obtener = async () => {
       setCargando(true);
       try {
-        const res = await apiFetch(`${API_URL}/api/productos`);
+        const res = await apiFetch(`${API_URL}/api/productos/admin`);
         setProductos(await res.json());
       } catch (error) {
         console.error('Error al obtener productos:', error);
