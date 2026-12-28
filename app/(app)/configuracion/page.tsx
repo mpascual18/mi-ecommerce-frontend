@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { API_URL, apiFetch } from '@/lib/api';
 
 type ConfigData = {
@@ -244,12 +245,12 @@ export default function ConfiguracionPage() {
                 </div>
               </div>
 
-              <a
+              <Link
                 href="/configuracion/agencias"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 pt-1"
               >
                 🚚 Gestionar Agencias de Envío (Shalom, Olva, y agregar nuevas) →
-              </a>
+              </Link>
             </div>
 
             {/* WhatsApp Number */}
