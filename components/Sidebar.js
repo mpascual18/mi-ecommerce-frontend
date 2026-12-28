@@ -12,6 +12,7 @@ const ALL_LINKS = [
   { href: '/metricas', label: '📈 Métricas & Analítica', key: 'metricas' },
   { href: '/inventario/modificar', label: '🛍️ Catálogo & Productos', key: 'inventario' },
   { href: '/venta', label: '💼 Registro de Ventas', key: 'venta' },
+  { href: '/compras', label: '💰 Costos & Compras', key: 'compras' },
   { href: '/clientes', label: '👤 Clientes', key: 'clientes' },
   { href: '/usuarios', label: '👑 Usuarios & Permisos', key: 'usuarios' },
   { href: '/configuracion', label: '⚙️ Configuración & Envíos', key: 'configuracion' },

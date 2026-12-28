@@ -14,6 +14,7 @@ const ROUTE_MODULE_MAP: Record<string, string> = {
   '/metricas': 'metricas',
   '/inventario': 'inventario',
   '/venta': 'venta',
+  '/compras': 'compras',
   '/clientes': 'clientes',
   '/usuarios': 'usuarios',
   '/configuracion': 'configuracion',
