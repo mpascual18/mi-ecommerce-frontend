@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { API_URL, apiFetch } from '@/lib/api';
 import { ESTADOS_PEDIDO, ESTADOS_VENTA, EstadoPedido, getEstadoConfig } from '@/lib/estadosPedido';
-import { Agencia, getAgencias, valoresUnicos } from '@/lib/agencias';
+import { Agencia, getAgencias, getEmpresas, valoresUnicos } from '@/lib/agencias';
 
 type ItemPedido = {
+  id: number;
   producto_id: number;
   cantidad: number;
   precio_unitario: number;
@@ -31,6 +33,7 @@ type Pedido = {
   origen: string;
   estado: EstadoPedido;
   total: number;
+  costo_envio?: number | null;
   metodo_pago: string;
   tracking_guia?: string;
   notas_seguimiento?: string;
@@ -68,10 +71,20 @@ type HistorialItem = { estado: string; fecha: string };
 const ESTADOS_CONFIG = ESTADOS_PEDIDO.filter(e => ESTADOS_VENTA.includes(e.id));
 
 export default function PedidosPage() {
+  const searchParams = useSearchParams();
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [cargando, setCargando] = useState(true);
-  const [estadoFiltro, setEstadoFiltro] = useState<string>('todos');
+  const [estadoFiltro, setEstadoFiltro] = useState<string>(() => searchParams.get('estado') || 'todos');
   const [regionFiltro, setRegionFiltro] = useState<string>('todos');
+
+  // Si se llega desde un link con ?estado=... (ej. las tarjetas del Dashboard),
+  // sincroniza el filtro cada vez que cambie (incluye navegar entre tarjetas
+  // sin recargar la página completa).
+  useEffect(() => {
+    const estado = searchParams.get('estado');
+    if (estado) setEstadoFiltro(estado);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // Modal de ticket
   const [pedidoModal, setPedidoModal] = useState<Pedido | null>(null);
@@ -84,13 +97,52 @@ export default function PedidosPage() {
   const [montoAdelanto, setMontoAdelanto] = useState(20);
   const [comprobantePreview, setComprobantePreview] = useState<string | null>(null);
   const [subiendoAdelanto, setSubiendoAdelanto] = useState(false);
+  const [cantidadesEditando, setCantidadesEditando] = useState<Record<number, number>>({});
+  const [guardandoCantidadId, setGuardandoCantidadId] = useState<number | null>(null);
+  const [empresasDisponibles, setEmpresasDisponibles] = useState<string[]>([]);
 
   useEffect(() => {
     apiFetch(`${API_URL}/api/configuracion`)
       .then((r) => r.json())
       .then((c) => { if (c?.adelantoProvinciaMonto) setMontoAdelanto(Number(c.adelantoProvinciaMonto)); })
       .catch(() => {});
+    getEmpresas().then(setEmpresasDisponibles).catch(() => {});
   }, []);
+
+  // Guarda la nueva cantidad de un item del pedido: el backend recalcula el
+  // precio (combo 2u/3u si aplica) y el envío (gratis según el umbral
+  // configurado), y ajusta el stock por la diferencia.
+  const actualizarCantidadItem = async (detalleId: number) => {
+    if (!pedidoModal) return;
+    const nuevaCantidad = cantidadesEditando[detalleId];
+    if (!nuevaCantidad || nuevaCantidad < 1) return;
+
+    setGuardandoCantidadId(detalleId);
+    try {
+      const res = await apiFetch(`${API_URL}/api/pedidos/${pedidoModal.id}/items/${detalleId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cantidad: nuevaCantidad }),
+      });
+      const data = await res.json();
+      if (res.ok && data.pedido) {
+        setPedidoModal(data.pedido);
+        setPedidos((prev) => prev.map((p) => (p.id === data.pedido.id ? { ...p, ...data.pedido } : p)));
+        setCantidadesEditando((prev) => {
+          const next = { ...prev };
+          delete next[detalleId];
+          return next;
+        });
+      } else {
+        alert(data.error || 'No se pudo actualizar la cantidad.');
+      }
+    } catch (err) {
+      console.error('Error al actualizar cantidad del item:', err);
+      alert('No se pudo conectar con el servidor.');
+    } finally {
+      setGuardandoCantidadId(null);
+    }
+  };
 
   const cargarPedidos = async () => {
     setCargando(true);
@@ -509,21 +561,65 @@ export default function PedidosPage() {
               <span className="text-red-600 font-black text-sm">Total: S/ {Number(pedidoModal.total).toFixed(2)}</span>
             </div>
 
-            {/* PRODUCTO(S) DEL PEDIDO — lo que el cliente seleccionó, ya descontado del stock */}
+            {/* PRODUCTO(S) DEL PEDIDO — editable: cambiar la cantidad recalcula
+                precio (combo 2u/3u) y envío (gratis según el umbral configurado) */}
             <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs space-y-1.5">
               <p className="font-bold text-indigo-900 uppercase text-[11px]">📦 Producto(s) del Pedido</p>
               {Array.isArray(pedidoModal.items) && pedidoModal.items.length > 0 ? (
-                pedidoModal.items.map((it, idx) => (
-                  <div key={idx} className="flex justify-between items-center bg-white/70 rounded-xl px-2.5 py-1.5">
-                    <span className="text-indigo-900 font-bold">
-                      {it.nombre || `Producto #${it.producto_id}`}
-                      {it.sku && <span className="text-indigo-400 font-normal"> · {it.sku}</span>}
-                    </span>
-                    <span className="text-indigo-700 font-black">×{it.cantidad}</span>
-                  </div>
-                ))
+                pedidoModal.items.map((it) => {
+                  const cantidadLocal = cantidadesEditando[it.id] ?? it.cantidad;
+                  const huboCambio = cantidadLocal !== it.cantidad;
+                  const puedeEditar = !['anulado', 'entregado'].includes(pedidoModal.estado);
+                  return (
+                    <div key={it.id} className="bg-white/70 rounded-xl px-2.5 py-1.5 space-y-1.5">
+                      <div className="flex justify-between items-center">
+                        <span className="text-indigo-900 font-bold">
+                          {it.nombre || `Producto #${it.producto_id}`}
+                          {it.sku && <span className="text-indigo-400 font-normal"> · {it.sku}</span>}
+                        </span>
+                        {puedeEditar ? (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setCantidadesEditando((prev) => ({ ...prev, [it.id]: Math.max(1, cantidadLocal - 1) }))}
+                              className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 font-black hover:bg-indigo-200"
+                            >
+                              −
+                            </button>
+                            <span className="w-6 text-center font-black text-indigo-900">{cantidadLocal}</span>
+                            <button
+                              type="button"
+                              onClick={() => setCantidadesEditando((prev) => ({ ...prev, [it.id]: cantidadLocal + 1 }))}
+                              className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 font-black hover:bg-indigo-200"
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-indigo-700 font-black">×{it.cantidad}</span>
+                        )}
+                      </div>
+                      {huboCambio && (
+                        <button
+                          type="button"
+                          onClick={() => actualizarCantidadItem(it.id)}
+                          disabled={guardandoCantidadId === it.id}
+                          className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-[11px] py-1.5 rounded-lg"
+                        >
+                          {guardandoCantidadId === it.id ? 'Guardando...' : `Actualizar a ${cantidadLocal} und. (recalcula precio y envío)`}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
               ) : (
                 <p className="text-amber-700 font-bold">⚠️ Este pedido no tiene un producto vinculado en el inventario.</p>
+              )}
+              {pedidoModal.costo_envio !== undefined && pedidoModal.costo_envio !== null && (
+                <div className="flex justify-between items-center pt-1 border-t border-indigo-200 text-indigo-900 font-bold">
+                  <span>🚚 Envío</span>
+                  <span>{Number(pedidoModal.costo_envio) === 0 ? '¡GRATIS! 🎉' : `S/ ${Number(pedidoModal.costo_envio).toFixed(2)}`}</span>
+                </div>
               )}
             </div>
 
@@ -650,22 +746,21 @@ export default function PedidosPage() {
                 <div className="space-y-2 pt-1">
                   <div>
                     <label className="block text-gray-500 mb-1">Empresa Logística *</label>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => seleccionarEmpresaLogistica('shalom')}
-                        className={`flex-1 py-2 rounded-xl font-bold border transition ${form.empresa_logistica === 'shalom' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white border-gray-200 text-gray-600'}`}
-                      >
-                        Shalom
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => seleccionarEmpresaLogistica('olva')}
-                        className={`flex-1 py-2 rounded-xl font-bold border transition ${form.empresa_logistica === 'olva' ? 'bg-orange-600 text-white border-orange-600' : 'bg-white border-gray-200 text-gray-600'}`}
-                      >
-                        Olva Courier
-                      </button>
+                    <div className="flex gap-2 flex-wrap">
+                      {empresasDisponibles.map((empresa) => (
+                        <button
+                          key={empresa}
+                          type="button"
+                          onClick={() => seleccionarEmpresaLogistica(empresa)}
+                          className={`flex-1 min-w-[100px] py-2 rounded-xl font-bold border transition ${form.empresa_logistica === empresa ? 'bg-red-600 text-white border-red-600' : 'bg-white border-gray-200 text-gray-600'}`}
+                        >
+                          {empresa}
+                        </button>
+                      ))}
                     </div>
+                    {empresasDisponibles.length === 0 && (
+                      <p className="text-[10px] text-amber-600 mt-1">No hay agencias registradas. Agrégalas en Configuración → Agencias de Envío.</p>
+                    )}
                   </div>
 
                   {form.empresa_logistica && (

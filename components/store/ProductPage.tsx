@@ -694,6 +694,8 @@ export default function ProductPage({ slug, productoInicial }: { slug: string; p
           oferta3u={oferta3u}
           onClose={() => setModalPedidoOpen(false)}
           whatsappNumero={config.whatsappNumber}
+          umbralEnvioGratis={config.umbralEnvioGratis}
+          costoEnvioFijo={config.costoEnvioFijo}
         />
       )}
 

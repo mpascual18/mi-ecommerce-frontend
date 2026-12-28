@@ -26,6 +26,8 @@ export type StoreConfig = {
   heroOverlayOpacity?: number;
   heroOverlayGradient?: string;
   heroSlides?: HeroSlide[];
+  umbralEnvioGratis?: number;
+  costoEnvioFijo?: number;
 };
 
 export type CartItem = {
@@ -58,6 +60,8 @@ const DEFAULT_CONFIG: StoreConfig = {
   heroBannerUrl: '',
   heroOverlayOpacity: 40,
   heroOverlayGradient: 'slate',
+  umbralEnvioGratis: 30,
+  costoEnvioFijo: 15,
   heroSlides: [
     {
       id: '1',

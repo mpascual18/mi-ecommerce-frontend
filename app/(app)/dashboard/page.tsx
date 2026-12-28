@@ -206,47 +206,47 @@ export default function DashboardPage() {
         </h2>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
-          <div className="p-4 bg-amber-50 border-2 border-amber-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md transition">
+          <Link href="/pedidos?estado=ingresado" className="p-4 bg-amber-50 border-2 border-amber-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md hover:border-amber-400 transition cursor-pointer">
             <span className="text-xs font-black text-amber-800 uppercase block">📥 1. Ingresados</span>
             <p className="text-3xl font-black text-amber-900">{cantIngresados}</p>
             <span className="text-xs font-black text-amber-700 block">S/ {getMontoEstado('ingresado').toFixed(2)}</span>
-          </div>
+          </Link>
 
-          <div className="p-4 bg-blue-50 border-2 border-blue-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md transition">
+          <Link href="/pedidos?estado=en_proceso" className="p-4 bg-blue-50 border-2 border-blue-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md hover:border-blue-400 transition cursor-pointer">
             <span className="text-xs font-black text-blue-800 uppercase block">📞 2. En Gestión</span>
             <p className="text-3xl font-black text-blue-900">{cantEnProceso}</p>
             <span className="text-xs font-black text-blue-700 block">S/ {getMontoEstado('en_proceso').toFixed(2)}</span>
-          </div>
+          </Link>
 
-          <div className="p-4 bg-indigo-50 border-2 border-indigo-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md transition">
+          <Link href="/pedidos?estado=logistica" className="p-4 bg-indigo-50 border-2 border-indigo-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md hover:border-indigo-400 transition cursor-pointer">
             <span className="text-xs font-black text-indigo-800 uppercase block">📦 3. Por Empacar</span>
             <p className="text-3xl font-black text-indigo-900">{cantLogistica}</p>
             <span className="text-xs font-black text-indigo-700 block">S/ {getMontoEstado('logistica').toFixed(2)}</span>
-          </div>
+          </Link>
 
-          <div className="p-4 bg-cyan-50 border-2 border-cyan-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md transition">
+          <Link href="/pedidos?estado=empacado" className="p-4 bg-cyan-50 border-2 border-cyan-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md hover:border-cyan-400 transition cursor-pointer">
             <span className="text-xs font-black text-cyan-800 uppercase block">🗳️ 4. Empacado</span>
             <p className="text-3xl font-black text-cyan-900">{cantEmpacado}</p>
             <span className="text-xs font-black text-cyan-700 block">S/ {getMontoEstado('empacado').toFixed(2)}</span>
-          </div>
+          </Link>
 
-          <div className="p-4 bg-purple-50 border-2 border-purple-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md transition">
+          <Link href="/pedidos?estado=en_camino" className="p-4 bg-purple-50 border-2 border-purple-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md hover:border-purple-400 transition cursor-pointer">
             <span className="text-xs font-black text-purple-800 uppercase block">🚚 5. En Tránsito</span>
             <p className="text-3xl font-black text-purple-900">{cantEnCamino}</p>
             <span className="text-xs font-black text-purple-700 block">S/ {getMontoEstado('en_camino').toFixed(2)}</span>
-          </div>
+          </Link>
 
-          <div className="p-4 bg-green-50 border-2 border-green-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md transition">
+          <Link href="/pedidos?estado=entregado" className="p-4 bg-green-50 border-2 border-green-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md hover:border-green-400 transition cursor-pointer">
             <span className="text-xs font-black text-green-800 uppercase block">✅ 6. Entregados</span>
             <p className="text-3xl font-black text-green-900">{cantEntregados}</p>
             <span className="text-xs font-black text-green-700 block">S/ {getMontoEstado('entregado').toFixed(2)}</span>
-          </div>
+          </Link>
 
-          <div className="p-4 bg-red-50 border-2 border-red-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md transition">
+          <Link href="/pedidos?estado=anulado" className="p-4 bg-red-50 border-2 border-red-200 rounded-2xl text-center space-y-1 shadow-2xs hover:shadow-md hover:border-red-400 transition cursor-pointer">
             <span className="text-xs font-black text-red-800 uppercase block">🔴 7. Anulados</span>
             <p className="text-3xl font-black text-red-900">{cantAnulados}</p>
             <span className="text-xs font-black text-red-700 block">S/ {getMontoEstado('anulado').toFixed(2)}</span>
-          </div>
+          </Link>
         </div>
       </div>
 

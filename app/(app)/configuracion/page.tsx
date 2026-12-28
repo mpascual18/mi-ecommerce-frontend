@@ -243,6 +243,13 @@ export default function ConfiguracionPage() {
                   />
                 </div>
               </div>
+
+              <a
+                href="/configuracion/agencias"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300 pt-1"
+              >
+                🚚 Gestionar Agencias de Envío (Shalom, Olva, y agregar nuevas) →
+              </a>
             </div>
 
             {/* WhatsApp Number */}

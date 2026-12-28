@@ -417,33 +417,57 @@ export default function LogisticaPage() {
               <button onClick={() => setEtiquetaModal(null)} className="font-bold text-gray-400">✕</button>
             </div>
 
-            {/* ETIQUETA IMPRIMIBLE DE DESPACHO */}
-            <div className="border-2 border-dashed border-gray-400 p-4 rounded-2xl bg-gray-50 space-y-3 font-mono text-xs text-gray-900">
-              <div className="text-center border-b border-gray-300 pb-2">
-                <span className="font-black text-sm block">P&R STORE - DESPACHO</span>
-                <span className="text-[10px] text-gray-500">Calidad que te acompaña.</span>
+            {/* ETIQUETA IMPRIMIBLE DE DESPACHO (10x15cm) — al imprimir, solo sale esto,
+                ver regla #rotulo-imprimible en globals.css. Sin montos: es un rótulo
+                de empaque, no un comprobante de cobro. */}
+            <div id="rotulo-imprimible" className="border-4 border-black p-4 rounded-2xl bg-white space-y-3 text-sm text-black print:border-2 print:rounded-none print:p-6">
+              <div className="flex justify-between items-center border-b-2 border-black pb-2">
+                <div>
+                  <h2 className="font-black text-xl tracking-tighter">P&R STORE</h2>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-700">Calidad que te acompaña</p>
+                </div>
+                <div className="text-right">
+                  <span className="block font-black text-lg">PEDIDO #{etiquetaModal.id}</span>
+                  <span className="text-[10px] font-bold uppercase">{etiquetaModal.region === 'provincia' ? '🚛 Provincia (Agencia)' : '🏢 Lima Metropolitana'}</span>
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <p><strong>PRODUCTO:</strong> {Array.isArray(etiquetaModal.items) && etiquetaModal.items.length > 0
-                  ? etiquetaModal.items.map(it => `${it.nombre || `#${it.producto_id}`} x${it.cantidad}`).join(', ')
-                  : '⚠️ Sin producto vinculado'}</p>
-                <p><strong>DESTINATARIO:</strong> {etiquetaModal.cliente_nombre}</p>
-                <p><strong>TELÉFONO:</strong> {etiquetaModal.celular}</p>
-                {etiquetaModal.documento && <p><strong>DNI:</strong> {etiquetaModal.documento}</p>}
+              <div className="border-2 border-black rounded-md p-3 space-y-1">
+                <span className="text-[9px] font-black uppercase text-gray-500 block">Producto(s):</span>
+                <p className="font-bold uppercase leading-tight">
+                  {Array.isArray(etiquetaModal.items) && etiquetaModal.items.length > 0
+                    ? etiquetaModal.items.map(it => `${it.nombre || `#${it.producto_id}`} x${it.cantidad}`).join(', ')
+                    : '⚠️ Sin producto vinculado'}
+                </p>
+              </div>
+
+              <div className="border-2 border-black rounded-md p-3 space-y-1">
+                <span className="text-[9px] font-black uppercase text-gray-500 block">Destinatario:</span>
+                <p className="font-black text-base uppercase leading-tight">{etiquetaModal.cliente_nombre}</p>
+                <p className="font-bold">📞 {etiquetaModal.celular}</p>
+                {etiquetaModal.documento && <p className="font-bold">DNI: {etiquetaModal.documento}</p>}
                 {etiquetaModal.region === 'provincia' && etiquetaModal.agencia_nombre ? (
                   <>
-                    <p><strong>AGENCIA:</strong> {etiquetaModal.agencia_nombre}</p>
-                    <p><strong>DIRECCIÓN AGENCIA:</strong> {etiquetaModal.agencia_direccion}</p>
+                    <p className="font-bold uppercase mt-1">📍 Agencia: {etiquetaModal.agencia_nombre}</p>
+                    <p className="font-bold uppercase">{etiquetaModal.agencia_direccion}</p>
                   </>
                 ) : (
                   <>
-                    <p><strong>DIRECCIÓN:</strong> {etiquetaModal.direccion}</p>
-                    <p><strong>DISTRITO/CIUDAD:</strong> {etiquetaModal.distrito} ({etiquetaModal.region.toUpperCase()})</p>
-                    {etiquetaModal.referencia && <p><strong>REFERENCIA:</strong> {etiquetaModal.referencia}</p>}
+                    <p className="font-bold uppercase mt-1">📍 {etiquetaModal.direccion}</p>
+                    <p className="font-bold uppercase">{etiquetaModal.distrito}</p>
+                    {etiquetaModal.referencia && <p className="font-bold uppercase text-gray-700">Ref: {etiquetaModal.referencia}</p>}
                   </>
                 )}
-                <p className="text-red-600 font-bold"><strong>MONTO A COBRAR:</strong> S/ {Number(etiquetaModal.total).toFixed(2)} ({etiquetaModal.metodo_pago.toUpperCase()})</p>
+              </div>
+
+              {etiquetaModal.tracking_guia && (
+                <div className="border-2 border-dashed border-black rounded-md p-2 text-center font-mono font-black">
+                  🏷️ N° GUÍA: {etiquetaModal.tracking_guia}
+                </div>
+              )}
+
+              <div className="pt-1 text-center border-t border-black">
+                <p className="text-[9px] font-bold uppercase text-gray-600 pt-1">P&R Store Logistics Ecosystem</p>
               </div>
             </div>
 

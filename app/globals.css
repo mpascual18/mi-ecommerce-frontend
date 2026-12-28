@@ -96,3 +96,24 @@ body {
 .store-gold-glow {
   box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
 }
+
+/* ---- Impresión de rótulos (panel admin) ----
+   Al imprimir, oculta todo excepto el elemento marcado como #rotulo-imprimible,
+   para que salga solo el rótulo de despacho y no el resto de la pantalla
+   (sidebar, botones, fondo oscuro del modal, etc). */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #rotulo-imprimible, #rotulo-imprimible * {
+    visibility: visible;
+  }
+  #rotulo-imprimible {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+}
