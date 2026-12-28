@@ -41,6 +41,7 @@ const Sidebar = () => {
   const visibleLinks = ALL_LINKS.filter((link) => {
     if (isSuperadmin) return true;
     if (link.key === 'usuarios') return false; // Solo Superadmin puede administrar usuarios
+    if (link.key === 'compras') return false; // Costos y compras: solo admin/superadmin
     return modulosUsuario.includes(link.key);
   });
 

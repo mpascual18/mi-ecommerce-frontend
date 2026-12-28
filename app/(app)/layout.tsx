@@ -53,11 +53,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
       if (matchedPrefix) {
         const requiredModule = ROUTE_MODULE_MAP[matchedPrefix];
-        if (requiredModule === 'usuarios' || !modulosUsuario.includes(requiredModule)) {
+        if (requiredModule === 'usuarios' || requiredModule === 'compras' || !modulosUsuario.includes(requiredModule)) {
           // Si no tiene acceso al módulo actual, redirigir al primer módulo permitido
           if (modulosUsuario.length > 0) {
             const firstAllowedRoute = Object.keys(ROUTE_MODULE_MAP).find(
-              (route) => ROUTE_MODULE_MAP[route] !== 'usuarios' && modulosUsuario.includes(ROUTE_MODULE_MAP[route])
+              (route) => ROUTE_MODULE_MAP[route] !== 'usuarios' && ROUTE_MODULE_MAP[route] !== 'compras' && modulosUsuario.includes(ROUTE_MODULE_MAP[route])
             );
             router.replace(firstAllowedRoute || '/pedidos');
           } else {

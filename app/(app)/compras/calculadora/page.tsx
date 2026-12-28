@@ -5,6 +5,13 @@ import { API_URL, apiFetch } from '@/lib/api';
 import ComprasNav from '@/components/compras/ComprasNav';
 
 type Producto = { id: number; nombre: string; price_soles: number; price_oferta: number | null };
+type Rechazos = {
+  cerrados: number;
+  rechazados_entrega: number;
+  tasa_real: number | null;
+  usar_tasa_manual: boolean;
+  minimo_para_tasa_real: number;
+};
 
 const TASA_IGV = 1.18;
 
@@ -19,6 +26,7 @@ export default function CalculadoraMargenPage() {
   const [empaqueUnitario, setEmpaqueUnitario] = useState('0');
   const [tasaRechazo, setTasaRechazo] = useState('0');
   const [gananciaMinima, setGananciaMinima] = useState('0');
+  const [rechazos, setRechazos] = useState<Rechazos | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -54,6 +62,21 @@ export default function CalculadoraMargenPage() {
       setCostoSinIgv(String(data?.costo_promedio ?? 0));
     } catch (err) {
       console.error('Error al cargar el costo del producto:', err);
+    }
+    try {
+      const res = await apiFetch(`${API_URL}/api/compras/rechazos/${id}`);
+      const data: Rechazos = await res.json();
+      setRechazos(data);
+      // Hoy no se distingue "rechazado en la entrega" de "anulado antes del
+      // despacho" por un estado propio: se infiere revisando si el pedido
+      // pasó por 'en_camino' antes de anularse. Con suficientes pedidos
+      // cerrados, se usa esa tasa real; si no, se mantiene la tasa manual.
+      if (!data.usar_tasa_manual && data.tasa_real != null) {
+        setTasaRechazo(String(Math.round(data.tasa_real * 10000) / 100));
+      }
+    } catch (err) {
+      console.error('Error al cargar la tasa de rechazos del producto:', err);
+      setRechazos(null);
     }
   };
 
@@ -99,7 +122,8 @@ export default function CalculadoraMargenPage() {
         <h2 className="font-black text-gray-900">🧮 Calculadora de Margen y CPA Máximo</h2>
         <p className="text-xs text-gray-500">
           Margen = precio sin IGV − costo sin IGV − envío − empaque − pérdida por rechazos contraentrega.
-          CPA máximo = margen − ganancia mínima que tú definas.
+          CPA máximo = margen − ganancia mínima que tú definas. El costo promedio ya viene calculado
+          correctamente sin IGV sin importar si la compra fue factura, boleta o de proveedor extranjero.
         </p>
 
         <div>
@@ -125,6 +149,16 @@ export default function CalculadoraMargenPage() {
           {campo('Tasa de rechazo contraentrega (%)', tasaRechazo, setTasaRechazo, 'Ej: 10')}
           {campo('Ganancia mínima deseada', gananciaMinima, setGananciaMinima)}
         </div>
+
+        {rechazos && (
+          <p className="text-xs font-bold text-gray-600 bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+            {rechazos.usar_tasa_manual ? (
+              <>⚠️ Usando tu <strong>tasa manual</strong> ({tasaRechazo}%): este producto tiene {rechazos.cerrados} pedido(s) contraentrega cerrado(s), menos del mínimo ({rechazos.minimo_para_tasa_real}) para calcular una tasa real confiable.</>
+            ) : (
+              <>✅ Usando <strong>tasa real calculada</strong> de tus pedidos: {rechazos.rechazados_entrega} rechazados en la entrega de {rechazos.cerrados} pedidos contraentrega cerrados. Puedes sobrescribirla si quieres.</>
+            )}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-gray-100">
           <div className="bg-gray-50 rounded-2xl p-4 space-y-1">

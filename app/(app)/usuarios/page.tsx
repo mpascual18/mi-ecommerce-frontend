@@ -21,7 +21,6 @@ const MODULOS_DISPONIBLES = [
   { key: 'inventario', label: '🛍️ Catálogo & Productos' },
   { key: 'venta', label: '💼 Registro de Ventas' },
   { key: 'clientes', label: '👤 Clientes' },
-  { key: 'compras', label: '💰 Costos & Compras' },
   { key: 'configuracion', label: '⚙️ Configuración & Envíos' },
 ];
 
