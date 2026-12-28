@@ -19,8 +19,10 @@ type Proveedor = {
   estado: string;
 };
 
-const VACIO = {
-  tipo_documento: 'RUC' as const,
+type NuevoProveedor = Omit<Proveedor, 'id' | 'estado'>;
+
+const VACIO: NuevoProveedor = {
+  tipo_documento: 'RUC',
   numero_documento: '',
   razon_social: '',
   direccion: '',
@@ -34,7 +36,7 @@ export default function ProveedoresPage() {
   const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
-  const [nuevo, setNuevo] = useState(VACIO);
+  const [nuevo, setNuevo] = useState<NuevoProveedor>(VACIO);
 
   const cargar = async () => {
     setCargando(true);

@@ -225,7 +225,7 @@ export default function ComprasPage() {
 
         {esExtranjero && (
           <p className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-            🌎 Proveedor extranjero: no se separa IGV de este comprobante (no cobra IGV peruano). El IGV de aduanas, si aplica, se ingresa abajo en "Datos de importación".
+            🌎 Proveedor extranjero: no se separa IGV de este comprobante (no cobra IGV peruano). El IGV de aduanas, si aplica, se ingresa abajo en &ldquo;Datos de importación&rdquo;.
           </p>
         )}
         {!esExtranjero && tipoComprobante !== 'factura' && (
